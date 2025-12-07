@@ -536,7 +536,8 @@ export const getNetworkName = (chainId: number): string => {
   "devDependencies": {
     "tailwindcss": "^3.4.1",   // CSS框架
     "typescript": "^5.5.3",     // TypeScript
-    "vite": "^5.4.2"            // 构建工具
+    "vite": "^5.4.2",           // 构建工具
+    "terser": "^5.44.1"         // 代码压缩
   }
 }
 ```
@@ -565,31 +566,111 @@ export const getNetworkName = (chainId: number): string => {
 
 ### 7.2 构建和部署
 
-#### 🚀 Vite配置
+#### 🚀 双模式构建系统
+
+本项目支持两种构建模式：
+1. **SDK库模式** - 构建可发布的npm包
+2. **演示网页模式** - 构建展示SDK功能的静态网站
+
+#### 📦 构建脚本说明
+
+```json
+{
+  "scripts": {
+    "dev": "vite",                          // 开发服务器（SDK演示）
+    "dev:demo": "vite --mode demo",         // 演示网页开发模式
+    "build": "npm run build:sdk && npm run build:demo",  // 构建所有
+    "build:sdk": "vite build --mode lib",   // 构建SDK库
+    "build:demo": "vite build --mode demo", // 构建演示网页
+    "build:lib": "npm run build:sdk && npm run build:types", // 构建SDK+类型
+    "preview": "vite preview",              // 预览SDK构建
+    "preview:demo": "vite preview --outDir docs" // 预览演示网页
+  }
+}
+```
+
+#### ⚙️ Vite配置（双模式）
 ```typescript
 // vite.config.ts
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { resolve } from 'path';
 
-export default defineConfig({
-  plugins: [react()],
-  build: {
-    lib: {
-      entry: 'src/wallet-sdk/index.ts',
-      name: 'WalletSDK',
-      fileName: (format) => `wallet-sdk.${format}.js`,
-    },
-    rollupOptions: {
-      external: ['react', 'react-dom'],
-      output: {
-        globals: {
-          react: 'React',
-          'react-dom': 'ReactDOM',
-        },
+export default defineConfig(({ mode }) => {
+  const isLib = mode === 'lib';
+  
+  return {
+    plugins: [react()],
+    
+    build: isLib ? {
+      // SDK库模式配置
+      lib: {
+        entry: resolve(__dirname, 'src/wallet-sdk/index.ts'),
+        name: 'MetaNodeWalletSDK',
+        fileName: (format) => `metanode-wallet-sdk.${format}.js`,
+        formats: ['es', 'umd', 'cjs']
       },
-    },
-  },
+      rollupOptions: {
+        external: ['react', 'react-dom', 'react/jsx-runtime', 'ethers'],
+        output: {
+          globals: {
+            'react': 'React',
+            'react-dom': 'ReactDOM',
+            'react/jsx-runtime': 'React',
+            'ethers': 'ethers'
+          }
+        }
+      },
+      outDir: 'dist',
+      minify: 'terser'
+    } : {
+      // 演示网页模式配置
+      outDir: 'docs',
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor': ['react', 'react-dom'],
+            'highlight': ['highlight.js']
+          }
+        }
+      },
+      minify: 'terser'
+    }
+  };
 });
+```
+
+#### 📁 构建输出目录
+
+- **dist/** - SDK库文件（npm发布）
+  - `metanode-wallet-sdk.es.js` - ES模块版本
+  - `metanode-wallet-sdk.umd.js` - UMD版本（浏览器）
+  - `metanode-wallet-sdk.cjs.js` - CommonJS版本
+  
+- **docs/** - 演示网页文件（可部署到GitHub Pages）
+  - `index.html` - 主页
+  - `assets/` - 静态资源
+
+#### 🚀 快速开始
+
+```bash
+# 安装依赖
+npm install
+
+# 开发模式（演示网页）
+npm run dev
+
+# 构建SDK库
+npm run build:sdk
+
+# 构建演示网页
+npm run build:demo
+
+# 一键构建所有
+npm run build
+
+# 预览构建结果
+npm run preview:demo
 ```
 
 ---

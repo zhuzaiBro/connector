@@ -181,7 +181,7 @@ const ConnectButton: React.FC<ConnectButtonProps> & {
             <>
               {/* 遮罩层 */}
               <div 
-                className="fixed inset-0 z-10" 
+                className="fixed inset-0 z-40" 
                 onClick={() => setIsDropdownOpen(false)}
               />
               
@@ -191,7 +191,7 @@ const ConnectButton: React.FC<ConnectButtonProps> & {
                 rounded-xl shadow-xl 
                 border border-gray-200 dark:border-gray-600
                 backdrop-blur-lg bg-white/90 dark:bg-gray-800/90
-                z-20 overflow-hidden">
+                z-50 overflow-hidden">
                 {chains.map((chain) => (
                   <button
                     key={chain.id}

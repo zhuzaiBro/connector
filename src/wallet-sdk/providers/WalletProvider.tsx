@@ -34,6 +34,8 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({
   autoConnect = true,
   theme = {},
 }) => {
+  console.log('WalletProvider', chains);
+  
   // Wallet state
   const [state, setState] = useState<WalletState>({
     address: null,
