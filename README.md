@@ -1,5 +1,11 @@
 # 轻量级钱包SDK教学课件
 
+[![CI/CD](https://github.com/zhuzaiBro/connector/actions/workflows/ci.yml/badge.svg)](https://github.com/zhuzaiBro/connector/actions/workflows/ci.yml)
+[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?logo=vercel)](https://vercel.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+> 🚀 **[在线演示 Live Demo](https://connector.vercel.app)** | 📦 **[NPM 包](https://www.npmjs.com/package/metanode-wallet-sdk)**
+
 ## 📚 课程概览
 
 ### 课程目标

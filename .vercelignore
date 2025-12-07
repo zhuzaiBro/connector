@@ -1,0 +1,41 @@
+# 依赖
+node_modules
+
+# 构建输出（会重新构建）
+dist
+docs/.vscode
+
+# 开发文件
+*.log
+.env
+.env.local
+.DS_Store
+
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# 测试
+coverage
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+
+# 文档（不影响构建）
+*.md
+!README.md
+
+# CI/CD（Vercel 有自己的 CI）
+.github
+
+# 临时文件
+*.tmp
+.cache
+

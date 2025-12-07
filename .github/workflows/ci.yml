@@ -1,0 +1,53 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [ main2 ]
+  pull_request:
+    branches: [ main2 ]
+
+jobs:
+  build:
+    name: Build and Test
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout代码
+        uses: actions/checkout@v4
+      
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      - name: 安装依赖
+        run: npm ci --legacy-peer-deps
+      
+      - name: 运行 Lint 检查
+        run: npm run lint --if-present
+        continue-on-error: true
+      
+      - name: 构建 SDK
+        run: npm run build:sdk
+      
+      - name: 构建演示网页
+        run: npm run build:demo
+      
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts
+          path: |
+            dist/
+            docs/
+          retention-days: 7
+      
+      - name: 检查构建输出
+        run: |
+          echo "=== SDK 构建文件 ==="
+          ls -lh dist/
+          echo ""
+          echo "=== 演示网页构建文件 ==="
+          ls -lh docs/
+
